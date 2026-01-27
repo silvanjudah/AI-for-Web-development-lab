@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Store Interactive Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2a 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, #ff3333, #ff9933, #33ccff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #ccccff;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .calculator-card {
+            background: rgba(30, 30, 50, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+        
+        .calculator-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: #ffcc33;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccccff;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(20, 20, 40, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ffcc33;
+            box-shadow: 0 0 0 3px rgba(255, 204, 51, 0.2);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(90deg, #ff3333, #ff9933);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        button:hover {
+            background: linear-gradient(90deg, #ff9933, #ff3333);
+            transform: translateY(-2px);
+        }
+        
+        .result-box {
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #ffcc33;
+            min-height: 80px;
+        }
+        
+        .result-title {
+            color: #ffcc33;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #33ccff;
+        }
+        
+        .result-desc {
+            color: #ccccff;
+            margin-top: 5px;
+            font-size: 0.95rem;
+        }
+        
+        .bmi-category {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .underweight { background: #33ccff; color: #000; }
+        .normal { background: #33ff66; color: #000; }
+        .overweight { background: #ffcc33; color: #000; }
+        .obese { background: #ff3333; color: #fff; }
+        
+        .currency-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .currency-box {
+            background: rgba(20, 20, 40, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .currency-flag {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .currency-name {
+            font-weight: 600;
+            color: #ffcc33;
+        }
+        
+        .currency-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        
+        .order-summary {
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .summary-total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffcc33;
+            padding-top: 15px;
+        }
+        
+        .tip-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tip-option {
+            background: rgba(20, 20, 40, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tip-option:hover, .tip-option.active {
+            background: rgba(255, 204, 51, 0.2);
+            border: 1px solid #ffcc33;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .currency-grid, .tip-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .currency-grid, .tip-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body onload="initApp()">
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-guitar"></i> Music Store Interactive Calculator</h1>
+            <p class="subtitle">Interactive tools for musicians - Calculate, Convert & Order with JavaScript DOM</p>
+        </header>
+        
+        <div class="dashboard">
+            <!-- Calculator 1: Basic Math Operations -->
+            <div class="calculator-card">
+                <h2 class="card-title"><i class="fas fa-calculator"></i> Math Operations</h2>
+                <p style="color: #ccccff; margin-bottom: 20px;">Perform basic calculations for music equipment pricing</p>
+                
+                <div class="input-group">
+                    <label for="num1">Equipment Price 1 ($)</label>
+                    <input type="number" id="num1" placeholder="Enter first amount">
+                </div>
+                
+                <div class="input-group">
+                    <label for="num2">Equipment Price 2 ($)</label>
+                    <input type="number" id="num2" placeholder="Enter second amount">
+                </div>
+                
+                <div class="btn-group">
+                    <button onclick="calculate('add')"><i class="fas fa-plus"></i> Add</button>
+                    <button onclick="calculate('subtract')"><i class="fas fa-minus"></i> Subtract</button>
+                    <button onclick="calculate('multiply')"><i class="fas fa-times"></i> Multiply</button>
+                    <button onclick="calculate('divide')"><i class="fas fa-divide"></i> Divide</button>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-title">Calculation Result:</div>
+                    <div id="mathResult" class="result-value">$0.00</div>
+                    <div id="mathDesc" class="result-desc">Select an operation to see result</div>
+                </div>
+            </div>
+            
+            <!-- Calculator 2: BMI Calculator -->
+            <div class="calculator-card">
+                <h2 class="card-title"><i class="fas fa-weight-scale"></i> Musician Fitness Calculator</h2>
+                <p style="color: #ccccff; margin-bottom: 20px;">Calculate BMI for stage performance fitness</p>
+                
+                <div class="input-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" placeholder="Enter weight in kg" onkeyup="calculateBMI()">
+                </div>
+                
+                <div class="input-group">
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" placeholder="Enter height in cm" onkeyup="calculateBMI()">
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-title">Your BMI Result:</div>
+                    <div id="bmiResult" class="result-value">0.0</div>
+                    <div id="bmiCategory" class="result-desc">Enter your details to calculate</div>
+                    <div id="bmiStatus" class="bmi-category"></div>
+                </div>
+            </div>
+            
+            <!-- Calculator 3: Currency Converter -->
+            <div class="calculator-card">
+                <h2 class="card-title"><i class="fas fa-money-bill-wave"></i> Global Currency Converter</h2>
+                <p style="color: #ccccff; margin-bottom: 20px;">Convert music equipment prices worldwide</p>
+                
+                <div class="input-group">
+                    <label for="amount">Amount to Convert</label>
+                    <input type="number" id="amount" placeholder="Enter amount" value="100">
+                </div>
+                
+                <div class="input-group">
+                    <label for="fromCurrency">From Currency</label>
+                    <select id="fromCurrency" onchange="convertCurrency()">
+                        <option value="USD">US Dollar (USD)</option>
+                        <option value="EUR">Euro (EUR)</option>
+                        <option value="GBP">British Pound (GBP)</option>
+                        <option value="JPY">Japanese Yen (JPY)</option>
+                        <option value="AUD">Australian Dollar (AUD)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="toCurrency">To Currency</label>
+                    <select id="toCurrency" onchange="convertCurrency()">
+                        <option value="EUR">Euro (EUR)</option>
+                        <option value="USD">US Dollar (USD)</option>
+                        <option value="GBP">British Pound (GBP)</option>
+                        <option value="JPY">Japanese Yen (JPY)</option>
+                        <option value="AUD">Australian Dollar (AUD)</option>
+                    </select>
+                </div>
+                
+                <div class="currency-grid">
+                    <div class="currency-box">
+                        <div class="currency-flag">🇺🇸</div>
+                        <div class="currency-name">USD</div>
+                        <div id="usdValue" class="currency-value">$0.00</div>
+                    </div>
+                    <div class="currency-box">
+                        <div class="currency-flag">🇪🇺</div>
+                        <div class="currency-name">EUR</div>
+                        <div id="eurValue" class="currency-value">€0.00</div>
+                    </div>
+                    <div class="currency-box">
+                        <div class="currency-flag">🇬🇧</div>
+                        <div class="currency-name">GBP</div>
+                        <div id="gbpValue" class="currency-value">£0.00</div>
+                    </div>
+                    <div class="currency-box">
+                        <div class="currency-flag">🇯🇵</div>
+                        <div class="currency-name">JPY</div>
+                        <div id="jpyValue" class="currency-value">¥0</div>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-title">Conversion Result:</div>
+                    <div id="conversionResult" class="result-value">$0.00</div>
+                    <div id="conversionRate" class="result-desc">Exchange rate: 1 USD = 0.92 EUR</div>
+                </div>
+            </div>
+            
+            <!-- Calculator 4: Music Equipment Order -->
+            <div class="calculator-card">
+                <h2 class="card-title"><i class="fas fa-guitar"></i> Music Equipment Order</h2>
+                <p style="color: #ccccff; margin-bottom: 20px;">Calculate your music equipment order total</p>
+                
+                <div class="input-group">
+                    <label for="keyboardQty">Keyboards ($499 each)</label>
+                    <input type="number" id="keyboardQty" placeholder="Quantity" min="0" value="0" onchange="calculateOrder()">
+                </div>
+                
+                <div class="input-group">
+                    <label for="guitarQty">Guitars ($299 each)</label>
+                    <input type="number" id="guitarQty" placeholder="Quantity" min="0" value="0" onchange="calculateOrder()">
+                </div>
+                
+                <div class="input-group">
+                    <label for="speakerQty">Speakers ($199 each)</label>
+                    <input type="number" id="speakerQty" placeholder="Quantity" min="0" value="0" onchange="calculateOrder()">
+                </div>
+                
+                <div class="input-group">
+                    <label for="micQty">Microphones ($149 each)</label>
+                    <input type="number" id="micQty" placeholder="Quantity" min="0" value="0" onchange="calculateOrder()">
+                </div>
+                
+                <div class="order-summary">
+                    <div class="summary-item">
+                        <span>Keyboards:</span>
+                        <span id="keyboardTotal">$0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Guitars:</span>
+                        <span id="guitarTotal">$0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Speakers:</span>
+                        <span id="speakerTotal">$0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Microphones:</span>
+                        <span id="micTotal">$0.00</span>
+                    </div>
+                    <div class="summary-item summary-total">
+                        <span>Total Order:</span>
+                        <span id="orderTotal">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Calculator 5: Tip Calculator -->
+            <div class="calculator-card">
+                <h2 class="card-title"><i class="fas fa-music"></i> Gig Tip Calculator</h2>
+                <p style="color: #ccccff; margin-bottom: 20px;">Calculate tips for band members after a gig</p>
+                
+                <div class="input-group">
+                    <label for="billAmount">Total Bill Amount ($)</label>
+                    <input type="number" id="billAmount" placeholder="Enter bill amount" value="100" onkeyup="calculateTip()">
+                </div>
+                
+                <div class="input-group">
+                    <label for="tipPercent">Tip Percentage (%)</label>
+                    <input type="range" id="tipPercent" min="5" max="30" step="5" value="15" oninput="updateTipSlider()" onchange="calculateTip()">
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                        <span>5%</span>
+                        <span id="tipValue">15%</span>
+                        <span>30%</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="peopleCount">Band Members</label>
+                    <input type="number" id="peopleCount" placeholder="Number of people" min="1" value="4" onkeyup="calculateTip()">
+                </div>
+                
+                <div class="tip-grid">
+                    <div class="tip-option" onclick="setTip(10)">
+                        <div>10%</div>
+                        <small>Good Service</small>
+                    </div>
+                    <div class="tip-option active" onclick="setTip(15)">
+                        <div>15%</div>
+                        <small>Great Service</small>
+                    </div>
+                    <div class="tip-option" onclick="setTip(20)">
+                        <div>20%</div>
+                        <small>Excellent</small>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-title">Tip Calculation:</div>
+                    <div style="margin-bottom: 10px;">
+                        <span>Bill Amount:</span>
+                        <span id="billDisplay" style="float: right; font-weight: 600;">$100.00</span>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <span>Tip Amount:</span>
+                        <span id="tipAmount" style="float: right; font-weight: 600; color: #33ccff;">$15.00</span>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <span>Total Payable:</span>
+                        <span id="totalPayable" style="float: right; font-weight: 600; color: #ffcc33;">$115.00</span>
+                    </div>
+                    <div>
+                        <span>Per Person:</span>
+                        <span id="perPerson" style="float: right; font-weight: 600; color: #33ff66;">$28.75</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; color: #8888cc; padding: 20px;">
+            <p><i class="fas fa-code"></i> JavaScript DOM Elements & Events Demonstration</p>
+            <p>All calculations performed client-side using JavaScript DOM manipulation</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize application on page load
+        function initApp() {
+            console.log("Application initialized");
+            
+            // Set default values and calculate initial results
+            calculateBMI();
+            convertCurrency();
+            calculateOrder();
+            calculateTip();
+            
+            // Update page title with student ID (simulated)
+            document.title = "Music Store Calculator | DOM Experiment";
+            
+            // Welcome message in console
+            console.log("DOM Methods Used:");
+            console.log("1. getElementById");
+            console.log("2. getElementsByClassName");
+            console.log("3. querySelector");
+            console.log("4. querySelectorAll");
+        }
+        
+        // 1. Math Operations Calculator
+        function calculate(operation) {
+            // Using getElementById
+            const num1 = parseFloat(document.getElementById("num1").value) || 0;
+            const num2 = parseFloat(document.getElementById("num2").value) || 0;
+            let result = 0;
+            let description = "";
+            
+            switch(operation) {
+                case 'add':
+                    result = num1 + num2;
+                    description = `${num1} + ${num2} = ${result}`;
+                    break;
+                case 'subtract':
+                    result = num1 - num2;
+                    description = `${num1} - ${num2} = ${result}`;
+                    break;
+                case 'multiply':
+                    result = num1 * num2;
+                    description = `${num1} × ${num2} = ${result}`;
+                    break;
+                case 'divide':
+                    if(num2 === 0) {
+                        result = 0;
+                        description = "Cannot divide by zero";
+                    } else {
+                        result = num1 / num2;
+                        description = `${num1} ÷ ${num2} = ${result.toFixed(2)}`;
+                    }
+                    break;
+            }
+            
+            // Update DOM elements
+            document.getElementById("mathResult").textContent = `$${result.toFixed(2)}`;
+            document.getElementById("mathDesc").textContent = description;
+            
+            // Add animation effect
+            const resultElement = document.getElementById("mathResult");
+            resultElement.style.transform = "scale(1.1)";
+            setTimeout(() => {
+                resultElement.style.transform = "scale(1)";
+            }, 300);
+        }
+        
+        // 2. BMI Calculator (using onkeyup event)
+        function calculateBMI() {
+            // Using getElementsByClassName and querySelector
+            const weight = parseFloat(document.getElementById("weight").value) || 0;
+            const height = parseFloat(document.getElementById("height").value) || 0;
+            
+            if(weight > 0 && height > 0) {
+                // Convert height from cm to meters
+                const heightInMeters = height / 100;
+                const bmi = weight / (heightInMeters * heightInMeters);
+                
+                // Update BMI result
+                document.getElementById("bmiResult").textContent = bmi.toFixed(1);
+                
+                // Determine BMI category
+                let category = "";
+                let categoryClass = "";
+                
+                if(bmi < 18.5) {
+                    category = "Underweight";
+                    categoryClass = "underweight";
+                } else if(bmi >= 18.5 && bmi < 25) {
+                    category = "Normal weight";
+                    categoryClass = "normal";
+                } else if(bmi >= 25 && bmi < 30) {
+                    category = "Overweight";
+                    categoryClass = "overweight";
+                } else {
+                    category = "Obese";
+                    categoryClass = "obese";
+                }
+                
+                // Update category display
+                const categoryElement = document.getElementById("bmiCategory");
+                categoryElement.textContent = `Category: ${category}`;
+                
+                const statusElement = document.getElementById("bmiStatus");
+                statusElement.textContent = category;
+                statusElement.className = `bmi-category ${categoryClass}`;
+                
+                // Show status element
+                statusElement.style.display = "inline-block";
+            } else {
+                document.getElementById("bmiResult").textContent = "0.0";
+                document.getElementById("bmiCategory").textContent = "Enter your details to calculate";
+                document.getElementById("bmiStatus").style.display = "none";
+            }
+        }
+        
+        // 3. Currency Converter (using onchange event)
+        function convertCurrency() {
+            // Using querySelector and querySelectorAll
+            const amount = parseFloat(document.getElementById("amount").value) || 0;
+            const fromCurrency = document.getElementById("fromCurrency").value;
+            const toCurrency = document.getElementById("toCurrency").value;
+            
+            // Mock exchange rates (simplified)
+            const exchangeRates = {
+                "USD": { "EUR": 0.92, "GBP": 0.79, "JPY": 149.5, "AUD": 1.54, "USD": 1 },
+                "EUR": { "USD": 1.09, "GBP": 0.86, "JPY": 162.5, "AUD": 1.67, "EUR": 1 },
+                "GBP": { "USD": 1.27, "EUR": 1.16, "JPY": 189.2, "AUD": 1.95, "GBP": 1 },
+                "JPY": { "USD": 0.0067, "EUR": 0.0062, "GBP": 0.0053, "AUD": 0.0103, "JPY": 1 },
+                "AUD": { "USD": 0.65, "EUR": 0.60, "GBP": 0.51, "JPY": 97.0, "AUD": 1 }
+            };
+            
+            // Calculate conversion
+            const rate = exchangeRates[fromCurrency][toCurrency];
+            const convertedAmount = amount * rate;
+            
+            // Format currency symbols
+            const currencySymbols = {
+                "USD": "$",
+                "EUR": "€",
+                "GBP": "£",
+                "JPY": "¥",
+                "AUD": "A$"
+            };
+            
+            // Update conversion result
+            const fromSymbol = currencySymbols[fromCurrency];
+            const toSymbol = currencySymbols[toCurrency];
+            
+            document.getElementById("conversionResult").textContent = 
+                `${toSymbol}${convertedAmount.toFixed(2)}`;
+            
+            document.getElementById("conversionRate").textContent = 
+                `Exchange rate: 1 ${fromCurrency} = ${rate.toFixed(2)} ${toCurrency}`;
+            
+            // Update all currency boxes
+            updateAllCurrencies(amount, fromCurrency, exchangeRates, currencySymbols);
+        }
+        
+        function updateAllCurrencies(baseAmount, baseCurrency, rates, symbols) {
+            const currencies = ["USD", "EUR", "GBP", "JPY"];
+            
+            currencies.forEach(currency => {
+                if(currency !== baseCurrency) {
+                    const rate = rates[baseCurrency][currency];
+                    const converted = baseAmount * rate;
+                    const elementId = `${currency.toLowerCase()}Value`;
+                    
+                    // Using querySelector to find element
+                    const element = document.getElementById(elementId);
+                    if(element) {
+                        element.textContent = `${symbols[currency]}${converted.toFixed(2)}`;
+                    }
+                }
+            });
+        }
+        
+        // 4. Music Equipment Order Calculator
+        function calculateOrder() {
+            // Using getElementById for all quantity inputs
+            const keyboardQty = parseInt(document.getElementById("keyboardQty").value) || 0;
+            const guitarQty = parseInt(document.getElementById("guitarQty").value) || 0;
+            const speakerQty = parseInt(document.getElementById("speakerQty").value) || 0;
+            const micQty = parseInt(document.getElementById("micQty").value) || 0;
+            
+            // Prices
+            const prices = {
+                keyboard: 499,
+                guitar: 299,
+                speaker: 199,
+                mic: 149
+            };
+            
+            // Calculate totals
+            const keyboardTotal = keyboardQty * prices.keyboard;
+            const guitarTotal = guitarQty * prices.guitar;
+            const speakerTotal = speakerQty * prices.speaker;
+            const micTotal = micQty * prices.mic;
+            const orderTotal = keyboardTotal + guitarTotal + speakerTotal + micTotal;
+            
+            // Update DOM elements
+            document.getElementById("keyboardTotal").textContent = `$${keyboardTotal.toFixed(2)}`;
+            document.getElementById("guitarTotal").textContent = `$${guitarTotal.toFixed(2)}`;
+            document.getElementById("speakerTotal").textContent = `$${speakerTotal.toFixed(2)}`;
+            document.getElementById("micTotal").textContent = `$${micTotal.toFixed(2)}`;
+            document.getElementById("orderTotal").textContent = `$${orderTotal.toFixed(2)}`;
+        }
+        
+        // 5. Tip Calculator
+        function calculateTip() {
+            // Using getElementsByClassName for demonstration
+            const billAmount = parseFloat(document.getElementById("billAmount").value) || 0;
+            const tipPercent = parseInt(document.getElementById("tipPercent").value) || 15;
+            const peopleCount = parseInt(document.getElementById("peopleCount").value) || 1;
+            
+            // Calculations
+            const tipAmount = billAmount * (tipPercent / 100);
+            const totalPayable = billAmount + tipAmount;
+            const perPerson = peopleCount > 0 ? totalPayable / peopleCount : totalPayable;
+            
+            // Update display
+            document.getElementById("billDisplay").textContent = `$${billAmount.toFixed(2)}`;
+            document.getElementById("tipAmount").textContent = `$${tipAmount.toFixed(2)}`;
+            document.getElementById("totalPayable").textContent = `$${totalPayable.toFixed(2)}`;
+            document.getElementById("perPerson").textContent = `$${perPerson.toFixed(2)}`;
+            
+            // Update tip percentage display
+            document.getElementById("tipValue").textContent = `${tipPercent}%`;
+            
+            // Update active tip button
+            const tipOptions = document.querySelectorAll('.tip-option');
+            tipOptions.forEach(option => {
+                const optionPercent = parseInt(option.querySelector('div').textContent);
+                if(optionPercent === tipPercent) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+        }
+        
+        // Helper functions for Tip Calculator
+        function updateTipSlider() {
+            const tipPercent = document.getElementById("tipPercent").value;
+            document.getElementById("tipValue").textContent = `${tipPercent}%`;
+            calculateTip();
+        }
+        
+        function setTip(percent) {
+            document.getElementById("tipPercent").value = percent;
+            updateTipSlider();
+        }
+        
+        // Additional DOM manipulation examples
+        window.onload = function() {
+            // Using getElementsByTagName
+            const allButtons = document.getElementsByTagName('button');
+            console.log(`Total buttons on page: ${allButtons.length}`);
+            
+            // Using getElementsByClassName
+            const resultBoxes = document.getElementsByClassName('result-box');
+            console.log(`Total result boxes: ${resultBoxes.length}`);
+            
+            // Add some interactive effects
+            const cards = document.querySelectorAll('.calculator-card');
+            cards.forEach((card, index) => {
+                // Add delay to card appearance
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                // Add click effect
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+        };
+        
+        // Form submission simulation (for demonstration)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create a form submission handler for demonstration
+            const forms = document.querySelectorAll('input[type="number"], select');
+            
+            forms.forEach(formElement => {
+                formElement.addEventListener('change', function() {
+                    console.log(`Form element changed: ${this.id} = ${this.value}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
