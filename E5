@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>⏱️ Quiz Master & Event Countdown | Timed Challenge</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Poppins', 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #10141e 0%, #1a1f2c 100%);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* main dashboard grid */
+    .dashboard {
+      max-width: 1400px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Shared card style */
+    .card {
+      background: rgba(18, 25, 45, 0.85);
+      backdrop-filter: blur(4px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      padding: 1.8rem;
+      transition: transform 0.2s ease;
+      width: 100%;
+    }
+
+    .quiz-card {
+      flex: 2;
+      min-width: 320px;
+    }
+
+    .countdown-card {
+      flex: 1.2;
+      min-width: 300px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #E0F2FE, #A5F3FC);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px dashed rgba(100, 150, 255, 0.3);
+    }
+
+    .timer-box {
+      background: #0b1120;
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      font-weight: 800;
+      font-size: 1.8rem;
+      font-family: monospace;
+      color: #facc15;
+      box-shadow: inset 0 1px 2px #00000030, 0 5px 10px rgba(0,0,0,0.3);
+      letter-spacing: 2px;
+    }
+
+    .warning {
+      background: #ff3b3b20;
+      color: #ffb347;
+      font-weight: bold;
+      padding: 0.4rem 1rem;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      border-left: 3px solid #ff9800;
+    }
+
+    .questions-container {
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+
+    .question-item {
+      background: #0f172ad9;
+      border-radius: 1.5rem;
+      padding: 1rem 1.2rem;
+      transition: all 0.2s;
+      border: 1px solid #2d3a5e;
+    }
+
+    .question-text {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      color: #eef2ff;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .option-label {
+      background: #1e293b;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: 0.1s linear;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+      color: #cbd5e6;
+    }
+
+    .option-label.selected {
+      background: #2c3e66;
+      border-color: #60a5fa;
+      color: white;
+      box-shadow: 0 0 5px #3b82f6;
+    }
+
+    input[type="radio"] {
+      accent-color: #3b82f6;
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+    }
+
+    .disabled-option {
+      opacity: 0.7;
+      cursor: not-allowed;
+      pointer-events: none;
+      filter: grayscale(0.1);
+    }
+
+    .score-area {
+      margin-top: 1.8rem;
+      background: #01061470;
+      border-radius: 2rem;
+      padding: 1rem;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.5rem;
+      color: #bbf7d0;
+    }
+
+    button {
+      background: linear-gradient(95deg, #3b82f6, #2563eb);
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      width: 100%;
+      box-shadow: 0 4px 12px #1e40af30;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      transform: none;
+      cursor: default;
+    }
+
+    /* Countdown specific */
+    .event-info {
+      text-align: center;
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+      color: #94a3b8;
+    }
+
+    .countdown-display {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+    }
+
+    .time-unit {
+      background: #020617;
+      flex: 1;
+      text-align: center;
+      padding: 1rem 0.2rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 12px -6px black;
+    }
+
+    .time-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      font-family: monospace;
+      background: linear-gradient(145deg, #facc15, #ffb347);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      line-height: 1;
+    }
+
+    .time-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+    }
+
+    .reg-status {
+      background: #00000050;
+      padding: 0.7rem;
+      border-radius: 2rem;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+
+    hr {
+      border-color: #334155;
+      margin: 0.8rem 0;
+    }
+
+    @media (max-width: 780px) {
+      body { padding: 1rem; }
+      .time-number { font-size: 1.8rem; }
+      .timer-box { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+  <!-- ========== 1. QUIZ APP with Timer ========= -->
+  <div class="card quiz-card">
+    <h2>📋 5-Second Rush Quiz</h2>
+    <div class="quiz-header">
+      <span class="warning" id="warningMsg">⏳ Total 10 seconds</span>
+      <div class="timer-box">⏱️ <span id="timerDisplay">10</span> sec</div>
+    </div>
+    <div id="quizContainer">
+      <!-- JS will inject 5 MCQs -->
+    </div>
+    <div id="scoreBox" class="score-area" style="display: none;">🏆 Final Score: --</div>
+    <button id="resetQuizBtn" style="background: #2d3a5e;">⟳ Reset Quiz</button>
+  </div>
+
+  <!-- ========== 2. EVENT COUNTDOWN TIMER ========= -->
+  <div class="card countdown-card">
+    <h2>🎟️ Event Registration</h2>
+    <div class="event-info">
+      <span>🚀 Summer Tech Fest 2025</span><br>
+      <span style="font-size: 0.8rem;">Starts: June 15, 2025 00:00:00</span>
+    </div>
+    <div class="countdown-display" id="countdownGrid">
+      <div class="time-unit"><div class="time-number" id="days">00</div><div class="time-label">Days</div></div>
+      <div class="time-unit"><div class="time-number" id="hours">00</div><div class="time-label">Hours</div></div>
+      <div class="time-unit"><div class="time-number" id="minutes">00</div><div class="time-label">Minutes</div></div>
+      <div class="time-unit"><div class="time-number" id="seconds">00</div><div class="time-label">Seconds</div></div>
+    </div>
+    <div id="regStatus" class="reg-status">✅ Registration open — grab your seat!</div>
+    <button id="resetEventBtn" style="background: #1e293b;">🔄 Reset Countdown (Re-demo)</button>
+  </div>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  // PART 1: QUIZ APP with 5 MCQs, 10 sec timer, warning at 5 sec,
+  // auto-submit, disable options, show score.
+  // --------------------------------------------------------------
+  // MCQ Data: 5 questions, each with 4 options, correct answer stored as letter.
+  const quizData = [
+    {
+      text: "What does 'JavaScript' primarily run on?",
+      options: ["Client-side browser", "Server only", "Database engine", "CSS preprocessor"],
+      correct: "A"
+    },
+    {
+      text: "Which method is used to schedule a function repeatedly every X milliseconds?",
+      options: ["setTimeout()", "setInterval()", "schedule()", "repeatTask()"],
+      correct: "B"
+    },
+    {
+      text: "Which keyword is used to declare a variable in modern JS?",
+      options: ["var", "let", "const", "All of the above"],
+      correct: "D"
+    },
+    {
+      text: "What does DOM stand for?",
+      options: ["Document Object Model", "Data Object Model", "Document Oriented Model", "Digital Object Manager"],
+      correct: "A"
+    },
+    {
+      text: "Which built-in method clears an interval set by setInterval?",
+      options: ["clearTimer()", "stopInterval()", "clearInterval()", "cancelInterval()"],
+      correct: "C"
+    }
+  ];
+
+  // State variables
+  let quizTimerInterval = null;
+  let timeLeft = 10;            // total duration 10 seconds
+  let quizSubmitted = false;
+  let selectedAnswers = {};     // store selected option (A/B/C/D) per question index (0-based)
+  let correctAnswersMap = {};   // store correct answer for each q
+
+  // DOM elements
+  const quizContainer = document.getElementById("quizContainer");
+  const timerDisplaySpan = document.getElementById("timerDisplay");
+  const warningMsgSpan = document.getElementById("warningMsg");
+  const scoreBoxDiv = document.getElementById("scoreBox");
+  const resetQuizBtn = document.getElementById("resetQuizBtn");
+
+  // Helper: render questions dynamically
+  function renderQuiz() {
+    if (!quizContainer) return;
+    let html = `<div class="questions-container">`;
+    quizData.forEach((q, idx) => {
+      const optionsHtml = q.options.map((opt, optIdx) => {
+        const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+        const isChecked = (selectedAnswers[idx] === letter);
+        const disabledAttr = quizSubmitted ? 'disabled' : '';
+        const checkedAttr = isChecked ? 'checked' : '';
+        // We'll handle classes & style with label
+        return `
+          <label class="option-label ${quizSubmitted ? 'disabled-option' : ''}" data-qidx="${idx}" data-opt="${letter}">
+            <input type="radio" name="q${idx}" value="${letter}" ${checkedAttr} ${disabledAttr}>
+            <span>${letter}. ${opt}</span>
+          </label>
+        `;
+      }).join('');
+      html += `
+        <div class="question-item" data-qidx="${idx}">
+          <div class="question-text">${idx+1}. ${q.text}</div>
+          <div class="options" id="options-${idx}">
+            ${optionsHtml}
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    quizContainer.innerHTML = html;
+
+    // attach event listeners for radio groups (only if not submitted)
+    if (!quizSubmitted) {
+      document.querySelectorAll('.option-label input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          if (quizSubmitted) return;
+          const input = e.target;
+          const nameAttr = input.getAttribute('name'); // q0,q1...
+          const qIndex = parseInt(nameAttr.substring(1));
+          const selectedVal = input.value; // A/B/C/D
+          if (!isNaN(qIndex)) {
+            selectedAnswers[qIndex] = selectedVal;
+          }
+        });
+      });
+    }
+  }
+
+  // calculate score based on selectedAnswers vs correctAnswersMap
+  function computeScore() {
+    let score = 0;
+    for (let i = 0; i < quizData.length; i++) {
+      const correctLetter = correctAnswersMap[i];
+      const userChoice = selectedAnswers[i];
+      if (userChoice && userChoice === correctLetter) {
+        score++;
+      }
+    }
+    return score;
+  }
+
+  // disable all radio inputs and add visual disabled class
+  function disableQuizOptions() {
+    const allRadios = document.querySelectorAll('.quiz-card input[type="radio"]');
+    allRadios.forEach(radio => {
+      radio.disabled = true;
+    });
+    const allLabels = document.querySelectorAll('.quiz-card .option-label');
+    allLabels.forEach(label => {
+      label.classList.add('disabled-option');
+    });
+  }
+
+  // submit quiz: stops timer, shows score, disables options
+  function submitQuiz() {
+    if (quizSubmitted) return;
+    if (quizTimerInterval) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+    }
+    quizSubmitted = true;
+    // Disable all inputs
+    disableQuizOptions();
+    // compute final score
+    const finalScore = computeScore();
+    // display score box
+    scoreBoxDiv.style.display = "block";
+    scoreBoxDiv.innerHTML = `🏆 Final Score: ${finalScore} / ${quizData.length}`;
+    // optional warning hide
+    warningMsgSpan.innerHTML = "⏰ Quiz submitted!";
+  }
+
+  // Timer countdown logic (setInterval)
+  function startQuizTimer() {
+    if (quizTimerInterval) clearInterval(quizTimerInterval);
+    quizTimerInterval = setInterval(() => {
+      if (quizSubmitted) {
+        // If already submitted, clear interval just in case
+        if (quizTimerInterval) clearInterval(quizTimerInterval);
+        return;
+      }
+      if (timeLeft <= 0) {
+        // Time's up -> auto-submit
+        if (quizTimerInterval) clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+        submitQuiz();
+        timerDisplaySpan.innerText = "0";
+        warningMsgSpan.innerHTML = "⌛ Time's up! Auto-submitted.";
+      } else {
+        timeLeft--;
+        timerDisplaySpan.innerText = timeLeft;
+        // warning when only 5 seconds remain (timeLeft <=5 and >0)
+        if (timeLeft <= 5 && timeLeft > 0) {
+          warningMsgSpan.innerHTML = "⚠️ Only 5 seconds remaining! ⚠️";
+        } else if (timeLeft > 5) {
+          warningMsgSpan.innerHTML = "⚡ Total 10 seconds | Answer fast!";
+        }
+        if (timeLeft === 0) {
+          timerDisplaySpan.innerText = "0";
+          warningMsgSpan.innerHTML = "⌛ Time's up! Auto-submitted.";
+        }
+      }
+    }, 1000);
+  }
+
+  // reset quiz fully: timer cleared, reset state, re-render, start timer fresh
+  function resetQuiz() {
+    // stop existing interval
+    if (quizTimerInterval) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+    }
+    // reset global states
+    quizSubmitted = false;
+    timeLeft = 10;
+    selectedAnswers = {};
+    // reset correctAnswersMap (populate)
+    quizData.forEach((q, idx) => {
+      correctAnswersMap[idx] = q.correct;
+    });
+    // hide score box
+    scoreBoxDiv.style.display = "none";
+    // reset warning message
+    warningMsgSpan.innerHTML = "⚡ Total 10 seconds | Answer fast!";
+    timerDisplaySpan.innerText = "10";
+    // re-render fresh quiz with options enabled
+    renderQuiz();
+    // start timer fresh
+    startQuizTimer();
+  }
+
+  // initialize quiz (first load)
+  function initQuiz() {
+    quizData.forEach((q, idx) => {
+      correctAnswersMap[idx] = q.correct;
+    });
+    selectedAnswers = {};
+    quizSubmitted = false;
+    timeLeft = 10;
+    renderQuiz();
+    startQuizTimer();
+  }
+
+  // --------------------------------------------------------------
+  // PART 2: EVENT COUNTDOWN TIMER (future date: June 15, 2025)
+  // Display days/hours/minutes/seconds, update each second
+  // When reached zero => "Registration Closed", clear interval
+  // --------------------------------------------------------------
+  let countdownInterval = null;
+  let targetEventDate = new Date(2025, 5, 15, 0, 0, 0); // June 15, 2025 00:00:00 (month index 5)
+  const daysSpan = document.getElementById("days");
+  const hoursSpan = document.getElementById("hours");
+  const minutesSpan = document.getElementById("minutes");
+  const secondsSpan = document.getElementById("seconds");
+  const regStatusSpan = document.getElementById("regStatus");
+  const resetEventBtn = document.getElementById("resetEventBtn");
+
+  function updateCountdownDisplay() {
+    const now = new Date().getTime();
+    const eventTime = targetEventDate.getTime();
+    let distance = eventTime - now;
+
+    let isClosed = false;
+    if (distance <= 0) {
+      isClosed = true;
+      distance = 0;
+    }
+
+    // calculate units
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (86400000)) / (3600000));
+    const minutes = Math.floor((distance % 3600000) / 60000);
+    const seconds = Math.floor((distance % 60000) / 1000);
+
+    // update DOM
+    if (daysSpan) daysSpan.innerText = days < 10 ? '0' + days : days;
+    if (hoursSpan) hoursSpan.innerText = hours < 10 ? '0' + hours : hours;
+    if (minutesSpan) minutesSpan.innerText = minutes < 10 ? '0' + minutes : minutes;
+    if (secondsSpan) secondsSpan.innerText = seconds < 10 ? '0' + seconds : seconds;
+
+    if (isClosed) {
+      if (regStatusSpan) regStatusSpan.innerHTML = "🔴 Registration Closed — Event started! 🔴";
+      // clear interval if countdown ended
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    } else {
+      if (regStatusSpan) regStatusSpan.innerHTML = "✅ Registration open — grab your seat!";
+    }
+  }
+
+  function startEventCountdown() {
+    // clear any existing interval
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+    // immediate display
+    updateCountdownDisplay();
+    // set interval only if target not passed yet OR we re-evaluate dynamic
+    const now = new Date().getTime();
+    if (targetEventDate.getTime() > now) {
+      countdownInterval = setInterval(() => {
+        updateCountdownDisplay();
+        // if after update distance <=0, interval will be cleared inside updateCountdownDisplay's logic
+        const distance = targetEventDate.getTime() - new Date().getTime();
+        if (distance <= 0 && countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }, 1000);
+    } else {
+      // if already passed, just show closed message and no interval
+      updateCountdownDisplay(); // will show zeros & registration closed
+      if (countdownInterval) clearInterval(countdownInterval);
+    }
+  }
+
+  // Reset event countdown: reset target date to original future (June 15 2025) for demo purpose
+  // but because we want to showcase the timer working, we keep same target if future, or if past we set to next year? but to avoid confusion we set to June 15 2025 but maybe we need to simulate a reset demonstration.
+  // However if current date > June 15 2025, we set to June 15 2026 to make timer active, but better to provide interactive demo: we can set target to 1 minute from now for testing? but requirement is specified future date.
+  // To keep demo always showing countdown, we use June 15, 2025. If already passed that date (e.g. after 2025), we fallback to June 15 next year.
+  function resetEventTimer() {
+    let newTarget = new Date(2025, 5, 15, 0, 0, 0);
+    const currentYear = new Date().getFullYear();
+    // if current date is beyond June 15 2025, add a year to keep timer functional
+    if (new Date() > newTarget) {
+      newTarget = new Date(currentYear + 1, 5, 15, 0, 0, 0);
+    }
+    targetEventDate = newTarget;
+    // Update UI with new target description (optional)
+    const eventInfoSpan = document.querySelector('.event-info span:first-child');
+    if (eventInfoSpan) {
+      const formatted = targetEventDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      eventInfoSpan.innerHTML = `🚀 Summer Tech Fest ${targetEventDate.getFullYear()}<br><span style="font-size:0.7rem;">Starts: ${formatted} 00:00:00</span>`;
+    }
+    // restart countdown
+    if (countdownInterval) clearInterval(countdownInterval);
+    startEventCountdown();
+  }
+
+  // initial setup for event countdown: make sure target is future (if already past, shift to next year)
+  function setupEventCountdown() {
+    let initialTarget = new Date(2025, 5, 15, 0, 0, 0);
+    if (new Date() > initialTarget) {
+      const nextYear = new Date().getFullYear() + 1;
+      initialTarget = new Date(nextYear, 5, 15, 0, 0, 0);
+    }
+    targetEventDate = initialTarget;
+    // update header display
+    const eventSpan = document.querySelector('.event-info span:first-child');
+    if (eventSpan) {
+      const formatted = targetEventDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      eventSpan.innerHTML = `🚀 Summer Tech Fest ${targetEventDate.getFullYear()}<br><span style="font-size:0.7rem;">Starts: ${formatted} 00:00:00</span>`;
+    }
+    startEventCountdown();
+  }
+
+  // reset quiz button event
+  if (resetQuizBtn) {
+    resetQuizBtn.addEventListener('click', () => {
+      resetQuiz();
+    });
+  }
+  // reset event button
+  if (resetEventBtn) {
+    resetEventBtn.addEventListener('click', () => {
+      resetEventTimer();
+    });
+  }
+
+  // initialize both modules
+  initQuiz();
+  setupEventCountdown();
+</script>
+</body>
+</html>

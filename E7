@@ -1,0 +1,346 @@
+const http = require("http");
+
+// Create the server with route handling
+const server = http.createServer((req, res) => {
+    const name = "John Doe"; // Replace with your actual name
+    const url = req.url;
+    
+    console.log(`Request received: ${url} at ${new Date().toISOString()}`);
+    
+    // Set default content type
+    res.writeHead(200, { "Content-Type": "text/html" });
+    
+    // Route handling
+    if (url === "/") {
+        const currentTime = new Date();
+        const formattedDateTime = currentTime.toLocaleString();
+        
+        res.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Home - Node.js Server</title>
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                        margin: 0;
+                        padding: 0;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        min-height: 100vh;
+                    }
+                    .navbar {
+                        background: rgba(0,0,0,0.3);
+                        padding: 1rem;
+                        text-align: center;
+                    }
+                    .navbar a {
+                        color: white;
+                        text-decoration: none;
+                        margin: 0 1rem;
+                        padding: 0.5rem 1rem;
+                        border-radius: 5px;
+                        transition: background 0.3s;
+                    }
+                    .navbar a:hover {
+                        background: rgba(255,255,255,0.2);
+                    }
+                    .container {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 80vh;
+                        text-align: center;
+                    }
+                    .content {
+                        background: rgba(255,255,255,0.1);
+                        padding: 2rem;
+                        border-radius: 10px;
+                        backdrop-filter: blur(10px);
+                    }
+                    h2 {
+                        font-size: 2rem;
+                        margin-bottom: 1rem;
+                    }
+                    p {
+                        font-size: 1.1rem;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="navbar">
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/contact">Contact</a>
+                </div>
+                <div class="container">
+                    <div class="content">
+                        <h2>🏠 Hello from ${name}'s Node.js Server</h2>
+                        <p>Current Date and Time: ${formattedDateTime}</p>
+                        <p>Welcome to my Node.js web server!</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+        `);
+    }
+    else if (url === "/about") {
+        res.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>About - Node.js Server</title>
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                        margin: 0;
+                        padding: 0;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        min-height: 100vh;
+                    }
+                    .navbar {
+                        background: rgba(0,0,0,0.3);
+                        padding: 1rem;
+                        text-align: center;
+                    }
+                    .navbar a {
+                        color: white;
+                        text-decoration: none;
+                        margin: 0 1rem;
+                        padding: 0.5rem 1rem;
+                        border-radius: 5px;
+                        transition: background 0.3s;
+                    }
+                    .navbar a:hover {
+                        background: rgba(255,255,255,0.2);
+                    }
+                    .container {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 80vh;
+                        text-align: center;
+                    }
+                    .content {
+                        background: rgba(255,255,255,0.1);
+                        padding: 2rem;
+                        border-radius: 10px;
+                        backdrop-filter: blur(10px);
+                        max-width: 600px;
+                    }
+                    h2 {
+                        font-size: 2rem;
+                        margin-bottom: 1rem;
+                    }
+                    p {
+                        font-size: 1.1rem;
+                        line-height: 1.6;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="navbar">
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/contact">Contact</a>
+                </div>
+                <div class="container">
+                    <div class="content">
+                        <h2>ℹ️ About Page</h2>
+                        <p>This server is created using Node.js with the built-in HTTP module.</p>
+                        <p>Features:</p>
+                        <ul style="text-align: left;">
+                            <li>✅ Multiple route handling</li>
+                            <li>✅ Dynamic content generation</li>
+                            <li>✅ Custom 404 error page</li>
+                            <li>✅ Responsive design</li>
+                        </ul>
+                        <p>Node.js is a JavaScript runtime built on Chrome's V8 engine.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+        `);
+    }
+    else if (url === "/contact") {
+        res.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Contact - Node.js Server</title>
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                        margin: 0;
+                        padding: 0;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        min-height: 100vh;
+                    }
+                    .navbar {
+                        background: rgba(0,0,0,0.3);
+                        padding: 1rem;
+                        text-align: center;
+                    }
+                    .navbar a {
+                        color: white;
+                        text-decoration: none;
+                        margin: 0 1rem;
+                        padding: 0.5rem 1rem;
+                        border-radius: 5px;
+                        transition: background 0.3s;
+                    }
+                    .navbar a:hover {
+                        background: rgba(255,255,255,0.2);
+                    }
+                    .container {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 80vh;
+                        text-align: center;
+                    }
+                    .content {
+                        background: rgba(255,255,255,0.1);
+                        padding: 2rem;
+                        border-radius: 10px;
+                        backdrop-filter: blur(10px);
+                        min-width: 300px;
+                    }
+                    h2 {
+                        font-size: 2rem;
+                        margin-bottom: 1rem;
+                    }
+                    .contact-info {
+                        text-align: left;
+                        margin-top: 1rem;
+                    }
+                    .contact-info p {
+                        margin: 0.5rem 0;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="navbar">
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/contact">Contact</a>
+                </div>
+                <div class="container">
+                    <div class="content">
+                        <h2>📧 Contact Page</h2>
+                        <div class="contact-info">
+                            <p><strong>Email:</strong> yourname@example.com</p>
+                            <p><strong>Phone:</strong> +1 (555) 123-4567</p>
+                            <p><strong>Address:</strong> 123 Node.js Street, Web City, 12345</p>
+                            <p><strong>Office Hours:</strong> Mon-Fri, 9AM - 6PM</p>
+                        </div>
+                        <hr>
+                        <p>Feel free to reach out with any questions!</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+        `);
+    }
+    else {
+        // 404 - Page Not Found
+        res.writeHead(404, { "Content-Type": "text/html" });
+        res.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>404 - Page Not Found</title>
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                        margin: 0;
+                        padding: 0;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        min-height: 100vh;
+                    }
+                    .navbar {
+                        background: rgba(0,0,0,0.3);
+                        padding: 1rem;
+                        text-align: center;
+                    }
+                    .navbar a {
+                        color: white;
+                        text-decoration: none;
+                        margin: 0 1rem;
+                        padding: 0.5rem 1rem;
+                        border-radius: 5px;
+                        transition: background 0.3s;
+                    }
+                    .navbar a:hover {
+                        background: rgba(255,255,255,0.2);
+                    }
+                    .container {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 80vh;
+                        text-align: center;
+                    }
+                    .content {
+                        background: rgba(255,255,255,0.1);
+                        padding: 2rem;
+                        border-radius: 10px;
+                        backdrop-filter: blur(10px);
+                    }
+                    h2 {
+                        font-size: 3rem;
+                        margin-bottom: 1rem;
+                        color: #ff6b6b;
+                    }
+                    p {
+                        font-size: 1.2rem;
+                    }
+                    .error-code {
+                        font-size: 5rem;
+                        font-weight: bold;
+                        margin: 1rem 0;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="navbar">
+                    <a href="/">Home</a>
+                    <a href="/about">About</a>
+                    <a href="/contact">Contact</a>
+                </div>
+                <div class="container">
+                    <div class="content">
+                        <div class="error-code">404</div>
+                        <h2>⚠️ Page Not Found</h2>
+                        <p>The page you're looking for doesn't exist or has been moved.</p>
+                        <p>Please check the URL or return to the <a href="/" style="color: #ffd700;">homepage</a>.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+        `);
+    }
+    
+    res.end();
+});
+
+// Start the server on port 3000
+server.listen(3000, "0.0.0.0", () => {
+    console.log("=" .repeat(60));
+    console.log("🚀 Node.js Server Started Successfully!");
+    console.log("=" .repeat(60));
+    console.log(`📡 Server listening on port 3000`);
+    console.log(`🌐 Local access:    http://localhost:3000`);
+    console.log(`🌍 Network access:  http://<your-ip-address>:3000`);
+    console.log("=" .repeat(60));
+    console.log("\n📋 Available Routes:");
+    console.log("   ✅ http://localhost:3000/        - Home page");
+    console.log("   ✅ http://localhost:3000/about   - About page");
+    console.log("   ✅ http://localhost:3000/contact - Contact page");
+    console.log("   ❌ Any other URL - 404 error page");
+    console.log("=" .repeat(60));
+    console.log("💡 Press Ctrl+C to stop the server\n");
+});

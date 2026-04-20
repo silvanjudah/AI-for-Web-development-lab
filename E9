@@ -1,0 +1,34 @@
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+const connectDB = async () => {
+    try {
+        const conn = await mongoose.connect(`${process.env.MONGODB_URI}/${process.env.DB_NAME}`, {
+            useNewUrlParser: true,
+            useUnifiedTopology: true
+        });
+        
+        console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+        console.log(`📊 Database: ${conn.connection.name}`);
+        
+        // Create collection and indexes
+        const db = conn.connection.db;
+        
+        // Create unique index on regno
+        await db.collection('registrations').createIndex(
+            { regno: 1 }, 
+            { unique: true, background: true }
+        );
+        
+        console.log('✅ Indexes created successfully');
+        
+        return conn;
+    } catch (error) {
+        console.error('❌ MongoDB Connection Error:', error.message);
+        process.exit(1);
+    }
+};
+
+module.exports = connectDB;

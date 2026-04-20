@@ -1,0 +1,233 @@
+const express = require('express');
+const mysql = require('mysql2');
+const bodyParser = require('body-parser');
+const path = require('path');
+const session = require('express-session');
+
+const app = express();
+const PORT = 3000;
+
+// Middleware
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json());
+app.use(express.static('public'));
+app.use(session({
+    secret: 'event-registration-secret-key',
+    resave: false,
+    saveUninitialized: true
+}));
+
+// Database connection
+const db = mysql.createConnection({
+    host: 'localhost',
+    user: 'root',        // Replace with your MySQL username
+    password: '',        // Replace with your MySQL password
+    database: 'eventdb'
+});
+
+// Connect to MySQL
+db.connect((err) => {
+    if (err) {
+        console.error('Error connecting to MySQL:', err);
+        return;
+    }
+    console.log('✅ Connected to MySQL database');
+    
+    // Create table if not exists
+    const createTableQuery = `
+        CREATE TABLE IF NOT EXISTS registrations (
+            regno VARCHAR(20) PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            email VARCHAR(100) NOT NULL,
+            events TEXT NOT NULL,
+            registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    `;
+    
+    db.query(createTableQuery, (err) => {
+        if (err) {
+            console.error('Error creating table:', err);
+        } else {
+            console.log('✅ Registrations table ready');
+        }
+    });
+});
+
+// Routes
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+// Registration endpoint
+app.post('/register', (req, res) => {
+    const { regno, name, email, events } = req.body;
+    
+    // Validate register number
+    if (!regno || regno.trim() === '') {
+        return res.json({ 
+            success: false, 
+            message: 'Register Number is required' 
+        });
+    }
+    
+    // Validate name
+    if (!name || name.trim() === '') {
+        return res.json({ 
+            success: false, 
+            message: 'Name is required' 
+        });
+    }
+    
+    // Validate email
+    if (!email || email.trim() === '') {
+        return res.json({ 
+            success: false, 
+            message: 'Email is required' 
+        });
+    }
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        return res.json({ 
+            success: false, 
+            message: 'Please enter a valid email address' 
+        });
+    }
+    
+    // Validate events selection
+    let selectedEvents = [];
+    if (events) {
+        selectedEvents = Array.isArray(events) ? events : [events];
+    }
+    
+    if (selectedEvents.length === 0) {
+        return res.json({ 
+            success: false, 
+            message: 'Please select at least one event' 
+        });
+    }
+    
+    if (selectedEvents.length > 3) {
+        return res.json({ 
+            success: false, 
+            message: 'You can select a maximum of 3 events only' 
+        });
+    }
+    
+    const eventsString = selectedEvents.join(', ');
+    
+    // Check for duplicate registration
+    const checkDuplicateQuery = 'SELECT regno FROM registrations WHERE regno = ?';
+    db.query(checkDuplicateQuery, [regno], (err, results) => {
+        if (err) {
+            console.error('Database error:', err);
+            return res.json({ 
+                success: false, 
+                message: 'Database error. Please try again.' 
+            });
+        }
+        
+        if (results.length > 0) {
+            return res.json({ 
+                success: false, 
+                message: `Registration number ${regno} is already registered. Please use a different register number.` 
+            });
+        }
+        
+        // Insert new registration
+        const insertQuery = 'INSERT INTO registrations (regno, name, email, events) VALUES (?, ?, ?, ?)';
+        db.query(insertQuery, [regno, name, email, eventsString], (err, result) => {
+            if (err) {
+                console.error('Insert error:', err);
+                return res.json({ 
+                    success: false, 
+                    message: 'Error saving registration. Please try again.' 
+                });
+            }
+            
+            res.json({ 
+                success: true, 
+                message: `✅ Registration successful for ${name}! You have registered for: ${eventsString}`,
+                data: { regno, name, email, events: eventsString }
+            });
+        });
+    });
+});
+
+// Admin search endpoint
+app.post('/api/search', (req, res) => {
+    const { regno } = req.body;
+    
+    if (!regno || regno.trim() === '') {
+        return res.json({ 
+            success: false, 
+            message: 'Please enter a register number to search' 
+        });
+    }
+    
+    const searchQuery = 'SELECT * FROM registrations WHERE regno = ?';
+    db.query(searchQuery, [regno], (err, results) => {
+        if (err) {
+            console.error('Search error:', err);
+            return res.json({ 
+                success: false, 
+                message: 'Database error. Please try again.' 
+            });
+        }
+        
+        if (results.length === 0) {
+            return res.json({ 
+                success: false, 
+                message: `No registration found with Register Number: ${regno}` 
+            });
+        }
+        
+        const registration = results[0];
+        res.json({ 
+            success: true, 
+            data: {
+                regno: registration.regno,
+                name: registration.name,
+                email: registration.email,
+                events: registration.events,
+                registration_date: registration.registration_date
+            }
+        });
+    });
+});
+
+// Get all registrations (for admin overview)
+app.get('/api/registrations', (req, res) => {
+    const query = 'SELECT * FROM registrations ORDER BY registration_date DESC';
+    db.query(query, (err, results) => {
+        if (err) {
+            console.error('Error fetching registrations:', err);
+            return res.json({ 
+                success: false, 
+                message: 'Error fetching registrations' 
+            });
+        }
+        
+        res.json({ 
+            success: true, 
+            data: results 
+        });
+    });
+});
+
+// Start server
+app.listen(PORT, '0.0.0.0', () => {
+    console.log('='.repeat(60));
+    console.log('🎉 Event Registration System Started Successfully!');
+    console.log('='.repeat(60));
+    console.log(`📡 Server running at: http://localhost:${PORT}`);
+    console.log(`📝 Registration Form: http://localhost:${PORT}`);
+    console.log(`👨‍💼 Admin Search: http://localhost:${PORT}/admin`);
+    console.log('='.repeat(60));
+    console.log('💡 Press Ctrl+C to stop the server\n');
+});
